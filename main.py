@@ -14,6 +14,7 @@ client = OpenAI(
     api_key=api_key,
 )
 
+# create argument parser object to collect user input from cli
 parser = argparse.ArgumentParser(description="Chatbot")
 parser.add_argument("user_prompt", type=str, help="User prompt")
 parser.add_argument("--verbose", action="store_true", help="Enable verbose output")
@@ -23,6 +24,7 @@ messages = [
     {"role": "user", "content": args.user_prompt},
     ]
 
+# call llm model to obtain response
 response = client.chat.completions.create(
     model="openrouter/free",
     messages=messages,
