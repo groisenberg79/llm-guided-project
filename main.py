@@ -1,11 +1,10 @@
 import argparse
-import json
 import os
 
 from dotenv import load_dotenv
 from openai import OpenAI
 
-from call_function import available_functions
+from call_function import available_functions, call_function
 from prompts import system_prompt
 
 load_dotenv()
@@ -43,8 +42,11 @@ message = response.choices[0].message
 if message.tool_calls:
     for tool_call in message.tool_calls:
         if tool_call.type == "function":
-            function_args = json.loads(tool_call.function.arguments or "{}")
-            print(f"Calling function: {tool_call.function.name}({function_args})")
+            result_message = call_function(tool_call)
+            if not result_message["content"]:
+                raise Exception(f"Empty result from {tool_call.function.name}")  # noqa: TRY002
+            if args.verbose:
+                print(f"-> {result_message['content']}")
 else:
     print(f"{message.content}")
 
