@@ -1,10 +1,12 @@
-import os
 import argparse
 import json
+import os
+
 from dotenv import load_dotenv
 from openai import OpenAI
-from prompts import system_prompt
+
 from call_function import available_functions
+from prompts import system_prompt
 
 load_dotenv()
 api_key = os.environ.get("OPENROUTER_API_KEY")
@@ -26,7 +28,7 @@ args = parser.parse_args()
 messages = [
     {"role": "system", "content": system_prompt},
     {"role": "user", "content": args.user_prompt},
-    ]
+]
 
 # call llm model to obtain response
 response = client.chat.completions.create(
@@ -46,13 +48,16 @@ if message.tool_calls:
 else:
     print(f"{message.content}")
 
+
 def main():
     if response.usage == None:
         raise RuntimeError("api request failed")
-    
+
     if args.verbose:
-        print(f"User prompt: {messages[0]["content"]}")
-        print(f"Prompt tokens: {response.usage.prompt_tokens}\nResponse tokens: {response.usage.completion_tokens}")
+        print(f"User prompt: {messages[0]['content']}")
+        print(
+            f"Prompt tokens: {response.usage.prompt_tokens}\nResponse tokens: {response.usage.completion_tokens}"
+        )
 
     print(f"{response.choices[0].message.content}")
 
